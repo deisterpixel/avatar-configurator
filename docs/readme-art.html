@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Bilder für das README</title>
+<!-- Zeichnet Logo und Titelbild des README aus dem echten Konfigurator. Erneuern: docs/readme-bilder.sh -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="../css/konfigurator.css">
+<style>
+html,body{margin:0;background:transparent;font-family:Figtree,system-ui,sans-serif;overflow:hidden}
+.logo{width:440px;height:100px;display:flex;align-items:center;justify-content:center;gap:12px;font-size:33px;font-weight:800;letter-spacing:-.02em;white-space:nowrap}
+.logo svg{width:76px;height:76px;flex:none}
+.hell{color:#17102a}.hell b{color:#5b3fd1}
+.dunkel{color:#f4f1fb}.dunkel b{color:#b19eef}
+.logo b{font-weight:800}
+.hero{position:relative;width:1200px;height:720px;overflow:hidden;color-scheme:light;background:radial-gradient(70% 80% at 8% 0,#c9b8ff,transparent 70%),radial-gradient(60% 70% at 100% 100%,#ffc9f3,transparent 70%),#f1ecff}
+.hero>svg{position:absolute;filter:drop-shadow(0 24px 30px rgba(40,20,90,.28))}
+.fenster{position:absolute;left:50%;top:70px;width:1240px;height:985px;margin-left:-620px;transform:scale(.66);transform-origin:50% 0;overflow:hidden;border-radius:32px;box-shadow:0 60px 120px -30px rgba(40,20,90,.55)}
+</style>
+</head>
+<body>
+<script src="../avataaars.js"></script>
+<script src="../js/neue-teile.js"></script>
+<script src="../js/katalog.js"></script>
+<script src="../js/konfigurator.js"></script>
+<script>
+{
+  const bild = new URLSearchParams(location.search).get('bild') || 'hero';
+  const gesicht = (c) => Avataaars.create({ ...Katalog.start, ...c });
+  if (bild !== 'hero') {
+    document.body.innerHTML = `<div class="logo ${bild === 'logo-dark' ? 'dunkel' : 'hell'}">${gesicht({})}<span><b>Avatar</b> Configurator</span></div>`;
+  } else {
+    const leute = [
+      [{ top: 'spaceBuns', hairColor: 'red', facialHair: 'none', eyes: 'lashes', mouth: 'softSmile', clothing: 'plaidShirt', clothingColor: 'red', background: '#ffd9a8', skin: 'pale' }, 'left:-70px;top:60px;width:330px;transform:rotate(-8deg)'],
+      [{ top: 'hardHat', hatColor: 'pastelYellow', facialHair: 'beardLong', eyes: 'default', mouth: 'grin', clothing: 'hiVisVest', background: '#b8e6c9', skin: 'brown', accessories: 'safety' }, 'left:-40px;top:420px;width:290px;transform:rotate(6deg)'],
+      [{ top: 'receding', hairColor: 'silverGray', facialHair: 'musketeer', facialHairColor: 'silverGray', eyes: 'irisBlue', mouth: 'smirk', clothing: 'shirtAndTie', accessories: 'retroTinted', background: '#a8d8ff' }, 'right:-60px;top:40px;width:310px;transform:rotate(7deg)'],
+      [{ top: 'capBackwards', hatColor: 'purple', facialHair: 'goatee', eyes: 'happy', mouth: 'laugh', clothing: 'graphicSweater', clothingGraphic: 'bolt', clothingColor: 'purpleDark', background: '#ffc2e2', skin: 'caramel' }, 'right:-50px;top:400px;width:320px;transform:rotate(-6deg)'],
+    ];
+    document.body.innerHTML = `<div class="hero">${leute.map(([c, s]) => gesicht(c).replace('<svg', `<svg style="${s};height:auto"`)).join('')}<div class="fenster"><div id="avatar"></div></div></div>`;
+    AvatarKonfigurator.mount(document.getElementById('avatar'), { speicher: false });
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+/* Nur die Beispielseite um den Baustein herum. Der Baustein selbst steht in konfigurator.css. */
+:root{color-scheme:light dark;--bg:light-dark(#f6f3fb,#060010);--text:light-dark(#17102a,#f4f1fb);--text2:light-dark(#4a4166,#b9b1cf);--rand:light-dark(#d9d1ea,#322748);--flaeche:light-dark(#fff,#0e0919)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:radial-gradient(60vw 46vw at 12% -8%,light-dark(rgba(201,184,255,.6),rgba(82,39,255,.42)),transparent 70%),radial-gradient(44vw 34vw at 92% 0,light-dark(rgba(255,201,243,.5),rgba(255,139,216,.2)),transparent 70%),var(--bg);background-repeat:no-repeat;color:var(--text);font:16px/1.5 Figtree,system-ui,-apple-system,'Segoe UI',sans-serif;overflow-x:clip}
+header,main{max-width:1280px;margin-inline:auto;padding-inline:max(16px,2vw)}
+header{display:flex;align-items:center;gap:10px;padding-block:14px}
+h1{font-size:clamp(18px,3vw,22px);font-weight:800;letter-spacing:-.01em;margin:0;white-space:nowrap}
+.marke{background:light-dark(#ece6ff,#241a45);color:light-dark(#4527b8,#d6caff);border-radius:99px;padding:3px 12px;font-size:14px;font-weight:600}
+#thema{margin-left:auto;min-height:44px;padding:8px 18px;border-radius:99px;border:1px solid var(--rand);background:var(--flaeche);color:inherit;font:inherit;font-weight:600;font-size:15px;cursor:pointer}
+#thema:focus-visible{outline:3px solid light-dark(#5b3fd1,#b19eef);outline-offset:3px}
+main{padding-bottom:48px;display:grid;gap:28px}
+.einbau{border:1px dashed var(--rand);border-radius:24px;padding:20px;display:grid;gap:10px;color:var(--text2);font-size:15px}
+.einbau h2{font-size:18px;margin:0;color:var(--text)}
+.einbau p{margin:0;max-width:70ch}
+.einbau pre{margin:0;overflow-x:auto;background:var(--flaeche);border:1px solid var(--rand);border-radius:14px;padding:14px;font:13px/1.5 ui-monospace,Menlo,monospace;color:var(--text)}
+.einbau output{display:block;overflow-wrap:anywhere;background:var(--flaeche);border:1px solid var(--rand);border-radius:14px;padding:12px 14px;font:13px/1.5 ui-monospace,Menlo,monospace;color:var(--text)}

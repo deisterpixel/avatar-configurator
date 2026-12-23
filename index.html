@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Avatar-Konfigurator</title>
+<meta name="claude:search" content="Klickbarer Entwurf eines Avatar-Konfigurators auf Deutsch. Man stellt ein gezeichnetes Gesicht aus Haaren, Bart, Augen, Nase, Mund, Brille, Kleidung und Farben zusammen, würfelt, hält Merkmale fest und exportiert SVG, PNG oder JSON. Eine violette, runde Karte mit Vorschau links und Auswahl rechts, hell und dunkel, als Baustein für ein CMS gedacht. Avatar-Editor, Avataaars-Generator.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="css/demo.css">
+<link rel="stylesheet" href="css/konfigurator.css">
+</head>
+<body>
+<header>
+  <h1>Avatar-Konfigurator</h1>
+  <span class="marke">Entwurf</span>
+  <button type="button" id="thema">Dunkel</button>
+</header>
+<main>
+  <form id="beispielformular">
+    <input type="hidden" name="avatar_config" id="avatar_config">
+    <div id="avatar"></div>
+  </form>
+  <section class="einbau">
+    <h2>Einbau ins CMS</h2>
+    <p>Die Karte oben ist ein einzelner Baustein. Er schreibt die Einstellung bei jeder Änderung in ein verstecktes Formularfeld und meldet „Speichern“ an die Seite. Farben und Schrift übernimmt er von der Seite oder über Variablen.</p>
+    <pre><code>&lt;input type="hidden" name="avatar_config" id="avatar_config"&gt;
+&lt;div id="avatar"&gt;&lt;/div&gt;
+&lt;script&gt;
+  AvatarKonfigurator.mount(document.getElementById('avatar'), {
+    eingabe: document.getElementById('avatar_config'),
+    onSave: (config, svg) =&gt; { /* ans CMS senden */ },
+  });
+&lt;/script&gt;</code></pre>
+    <p>Aktueller Wert des Formularfelds:</p>
+    <output id="wert" for="avatar_config"></output>
+  </section>
+</main>
+<script src="avataaars.js"></script>
+<script src="js/neue-teile.js"></script>
+<script src="js/katalog.js"></script>
+<script src="js/konfigurator.js"></script>
+<script>
+{
+  const feld = document.getElementById('avatar_config'), wert = document.getElementById('wert');
+  const zeigeWert = () => { wert.textContent = feld.value; };
+  document.getElementById('avatar').addEventListener('avatar:change', zeigeWert);
+  window.konfigurator = AvatarKonfigurator.mount(document.getElementById('avatar'), { eingabe: feld });
+  zeigeWert();
+
+  const wurzel = document.documentElement, knopf = document.getElementById('thema');
+  const dunkel = () => (wurzel.dataset.theme || (matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light')) === 'dark';
+  const themaText = () => { knopf.textContent = dunkel() ? 'Hell' : 'Dunkel'; };
+  knopf.onclick = () => { wurzel.dataset.theme = dunkel() ? 'light' : 'dark'; };
+  const themaWaechter = new MutationObserver(themaText);
+  themaWaechter.observe(wurzel, { attributes: true, attributeFilter: ['data-theme'] });
+  matchMedia('(prefers-color-scheme:dark)').addEventListener('change', themaText);
+  themaText();
+}
+</script>
+</body>
+</html>

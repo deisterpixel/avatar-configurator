@@ -1,85 +1,118 @@
-<img src="https://github.com/HB0N0/AvataaarsJs/raw/main/header_img.png"></img>
-   
-   
-Use the awesome Avataaars Library by Pablo Stanley ([avataaars.com](https://avataaars.com/)) in any javascript application.   
-   
-This Project uses parts of the [Dicebear Avatars Library](https://github.com/DiceBear/avatars) to generate Avatars with a specified configuration.    
-I fitted this Library for my puposes, if you need functionalitys like random avatar generation or avatars based on seeds have a look at the DiceBear Avatars Library. 
-    
-The main intention is to have all configuration options in one single file with a simple, extensible structure.
+<div align="center">
 
-## Getting Started
-Include the JavaScript file into your application
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/logo-dark.png">
+  <img src="docs/logo-light.png" width="440" alt="Avatar Configurator">
+</picture>
+
+**Build a cartoon avatar in the browser and use it as SVG, PNG or JSON.**<br>
+A self-contained widget for any web page: pick hair, beard, eyes, glasses and clothing, roll the dice, save. Built on the AvataaarsJs library and extended with about 70 new parts.
+
+[![License: MIT](https://img.shields.io/badge/license-MIT-1f7ed0)](LICENSE.txt)
+![Status: prototype](https://img.shields.io/badge/status-prototype-e58e0a)
+![Platform: browser](https://img.shields.io/badge/platform-browser-24292f)<br>
+![JavaScript](https://img.shields.io/badge/code-JavaScript-f7df1e)
+![No build step](https://img.shields.io/badge/build-none-3fa34d)
+
+<img src="docs/hero.jpg" width="100%" alt="The configurator: a large preview with Random and Save on the left; categories, hair colours and hairstyles shown as small faces on the right. Four sample avatars behind it.">
+
+<sub>Rendered from the real configurator with made-up faces. The interface is in German.</sub>
+
+[Features](#features) · [Run](#run) · [Embed](#embed) · [How it works](#how-it-works) · [Tests](#tests) · [License](#origin-and-licenses)
+
+</div>
+
+> [!NOTE]
+> Status: clickable prototype. The configurator works and has been checked in the browser on desktop and phone widths, in light and dark mode. It has not been embedded in a CMS yet. The interface text is German only.
+
+## Features
+
+- **Live preview** with every option shown as a small picture of your own face.
+- **About 70 new parts** on top of the original set: hairstyles, caps and a hard hat, beards, eyes, glasses, clothing, shirt prints, mouths, noses and skin tones.
+- **Random with lock:** lock any feature and it survives the dice.
+- **Undo and redo**, also with Cmd/Ctrl+Z.
+- **Export** as SVG, PNG (1024 px) or JSON, and load a saved JSON again.
+- **Keyboard and phone:** arrow keys move through tabs and options; on narrow widths the preview stays pinned at the top.
+- **Light and dark**, following the page.
+- **Old avatars stay the same:** a saved configuration from the original library draws exactly the same face.
+
+## Run
+
+Open `index.html` in a browser. There is no build step. Or use a small server:
+
+```bash
+python3 -m http.server 8817 --bind 127.0.0.1
+```
+
+Then open `http://localhost:8817`. The demo page loads the Figtree font from Google Fonts; without a network the system font is used.
+
+## Embed
+
+The configurator is one widget. It needs `css/konfigurator.css` and four scripts: `avataaars.js`, `js/neue-teile.js`, `js/katalog.js`, `js/konfigurator.js`.
+
+```html
+<input type="hidden" name="avatar_config" id="avatar_config">
+<div id="avatar"></div>
+<script>
+  const k = AvatarKonfigurator.mount(document.getElementById('avatar'), {
+    value: savedConfig,                                 // optional
+    eingabe: document.getElementById('avatar_config'),  // receives the JSON on every change
+    onChange: (config) => {},
+    onSave: (config, svg) => {},                        // click on "Speichern" (save)
+    speichernText: 'Speichern',                         // label of the save button
+    speicher: false,   // or a key under which the browser keeps the state and saved variants
+    oben: 0,           // height of a fixed page header in pixels
+  });
+  k.get(); k.set(config); k.svg(280); k.png();
+</script>
+```
+
+- The element fires `avatar:change` and `avatar:save`, each with `detail.config`.
+- All classes start with `ak-`. All colours are variables named `--ak-…` on `.ak-huelle` and can be overridden. The widget inherits the font from the page.
+- Light and dark follow the page's `color-scheme`. `data-thema="hell"` (light) or `"dunkel"` (dark) on the element forces one.
+- The layout follows the width of its container, not the window. Below 780 px the preview moves to the top and stays there while scrolling.
+
+To use only the drawing library:
+
 ```html
 <script src="avataaars.js"></script>
-```
-#### The default Avatar
-The Library dont uses any random features, so if you dont specify any paramter it will return the same Avatar every time.
-```javascript
-Avataaars.create();
-// --> "<svg width [...] </svg>"
-```
-#### Customize Avatar
-Avaliable options:
-| name             | type   | default          | description                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
-|------------------|--------|------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| width            | number | `null`           | Fixed width                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
-| height           | number | `null`           | Fixed height                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| style            | string | `circle`         | One of: `transparent`, `circle`                                                                                                                                                                                                                                                                                                                                                                                                                                           |
-| background       | string | `null`           | Background color for style: 'circle'                                                                                                                                                                                                                                                                                                                                                                                                                                      |
-| svgBackground    | string | `transparent`    | Background color for the whole svg                                                                                                                                                                                                                                                                                                                                                                                                                                        |
-| skin             | string | `tanned`         | Possible values: `tanned`, `yellow`, `pale`, `light`, `brown`, `darkBrown`, `black`                                                                                                                                                                                                                                                                                                                                                                                       |
-| top              | string | `shortWaved`     | Possible values: `dreads01`, `dreads02`, `frizzle`, `shaggyMullet`, `shaggy`, `shortCurly`, `shortFlat`, `shortRound`, `sides`, `shortWaved`, `theCaesarAndSidePart`, `theCaesar`, `bigHair`, `bob`, `bun`, `curly`, `curvy`, `dreads`, `frida`, `froAndBand`, `fro`, `longButNotTooLong`, `miaWallace`, `shavedSides`, `straightAndStrand`, `straight01`, `straight02`, `eyepatch`, `turban`, `hijab`, `hat`, `winterHat01`, `winterHat02`, `winterHat03`, `winterHat04` |
-| hairColor        | string | `auburn`         | Possible values: `auburn`, `black`, `blonde`, `blondeGolden`, `brown`, `brownDark`, `pastelPink`, `platinum`, `red`, `silverGray`                                                                                                                                                                                                                                                                                                                                         |
-| hatColor         | string | `blue02`         | Possible values: `black`, `blue01`, `blue02`, `blue03`, `gray01`, `gray02`, `heather`, `pastelBlue`, `pastelGreen`, `pastelOrange`, `pastelRed`, `pastelYellow`, `pink`, `red`, `white`                                                                                                                                                                                                                                                                                   |
-| accessories      | string | `none`           | Possible values: `none`, `kurt`, `prescription01`, `prescription02`, `round`, `sunglasses`, `wayfarers`                                                                                                                                                                                                                                                                                                                                                                   |
-| accessoriesColor | string | `black`          | Possible values: `black`, `blue01`, `blue02`, `blue03`, `gray01`, `gray02`, `heather`, `pastelBlue`, `pastelGreen`, `pastelOrange`, `pastelRed`, `pastelYellow`, `pink`, `red`, `white`                                                                                                                                                                                                                                                                                   |
-| facialHair       | string | `none`           | Possible values: `none`, `beardLight`, `beardMagestic`, `beardMedium`, `moustaceFancy`, `moustacheMagnum`                                                                                                                                                                                                                                                                                                                                                                 |
-| facialHairColor  | string | `auburn`         | Possible values: `auburn`, `black`, `blonde`, `blondeGolden`, `brown`, `brownDark`, `pastelPink`, `platinum`, `red`, `silverGray`                                                                                                                                                                                                                                                                                                                                         |
-| clothing         | string | `shirtCrewNeck`  | Possible values: `blazerAndShirt`, `blazerAndSweater`, `collarAndSweater`, `graphicShirt`, `hoodie`, `overall`, `shirtCrewNeck`, `shirtScoopNeck`, `shirtVNeck`                                                                                                                                                                                                                                                                                                           |
-| clothingGraphic  | string | `pizza`          | Possible values: `skrullOutline`, `skrull`, `resist`, `pizza`, `hola`, `diamond`, `deer`, `dumbia`, `bear`, `bat`                                                                                                                                                                                                                                                                                                                                                         |
-| clothingColor    | string | `black`          | Possible values: `black`, `blue01`, `blue02`, `blue03`, `gray01`, `gray02`, `heather`, `pastelBlue`, `pastelGreen`, `pastelOrange`, `pastelRed`, `pastelYellow`, `pink`, `red`, `white`                                                                                                                                                                                                                                                                                   |
-| eyes             | string | `default`        | Possible values: `squint`, `closed`, `cry`, `default`, `eyeRoll`, `happy`, `hearts`, `side`, `surprised`, `wink`, `winkWacky`, `xDizzy`                                                                                                                                                                                                                                                                                                                                   |
-| eyebrows         | string | `defaultNatural` | Possible values: `angryNatural`, `defaultNatural`, `flatNatural`, `frownNatural`, `raisedExcitedNatural`, `sadConcernedNatural`, `unibrowNatural`, `upDownNatural`, `raisedExcited`, `angry`, `default`, `sadConcerned`, `upDown`                                                                                                                                                                                                                                         |
-| mouth            | string | `default`        | Possible values: `concerned`, `default`, `disbelief`, `eating`, `grimace`, `sad`, `screamOpen`, `serious`, `smile`, `tongue`, `twinkle`, `vomit`                                                                                                                                                                                                                                                                                                                          |   
-
-
-### Create a custom Avataaar
-You can use all options from the upper table.   
-```javascript
-var svg = Avataaars.create({
-    eyes: "wink",
-    clothing: "hoodie",
-    hair: "dreads",
-    hairColor: "blonde"
-});
+<script src="js/neue-teile.js"></script>
+<script>
+  document.body.innerHTML = Avataaars.create({ style: 'circle', top: 'quiff', facialHair: 'circleBeard' });
+</script>
 ```
 
-### Change default Avataaar
-The default Avatar is the basic configuration, from which all custom Avataaars will inherit from. Every Option specified in the custom Avatar creation overrides the default Avatar and returns so the customized variant.  
-   
-⚠️ It is recommended to specify every customizeable parameter in this function, otherwise its possible that your Avataaar look may not persist in future releases of this library.
-```javascript
-Avataaars.setDefaultAvatar({
-    eyes: "wink",
-    clothing: "hoodie",
-    hair: "dreads",
-    hairColor: "blonde"
-});
+## How it works
+
+| File | Content |
+|---|---|
+| `avataaars.js` | the original library, unchanged |
+| `js/neue-teile.js` | the new parts, appended to the library |
+| `js/katalog.js` | German names, categories, colours, start face |
+| `js/konfigurator.js` | the widget `AvatarKonfigurator` |
+| `css/konfigurator.css` | the widget's styles |
+| `index.html`, `css/demo.css` | demo page around the widget |
+| `tests/alte-gesichter.js` | checks that saved faces stay the same |
+| `docs/readme-bilder.sh`, `docs/readme-art.html` | render the logo and hero image of this README |
+
+For missing or unknown values the library draws `default` or the first part in the list, and `shortWaved` for hair. Saved faces therefore stay the same as long as these rules hold:
+
+1. Never rename, change or reorder existing parts. Only append new ones.
+2. Never use the name `noHair` or the old names such as `ShortHairShortFlat`. Older saved faces contain them and get the fallback part.
+3. A new field needs a default that changes nothing. The nose is such a field: without `nose` the original nose is drawn.
+
+To add a part, append it in `js/neue-teile.js`, give it a name in `js/katalog.js` and run the test. The canvas is 280 × 280. Parts are flat shapes without outlines; shadows are black at 10–25 % opacity.
+
+## Tests
+
+```bash
+node tests/alte-gesichter.js
 ```
 
-### Get avaliable options in Javascript
-This is recommended if you want to build for example an Avatar customizer.
-```javascript
-// Read all customizable Paths/Shapes as Array - paths with only one single option are not included
-console.log( Avataaars.getEditableTypes() );
-// >> ["skin", "top", ...]
+The test draws 3,229 faces with the original library and with the extended one, including unknown values, and expects no difference.
 
-//Get Color palletes as Object
-console.log(Avataaars.colors);
-// >> {skin:{tanned: ""}}
+## Origin and licenses
 
-// Get customisation options for one body part as Array
-console.log(Object.keys(Avataaars.paths.clothing));
-// >> ["blazerAndShirt", "blazerAndSweater", ...]
-```   
+- **Code:** [AvataaarsJs](https://github.com/HB0N0/AvataaarsJs), Copyright (c) 2020 Hannes Bosch, MIT License, see [LICENSE.txt](LICENSE.txt). The history of the original is included.
+- **Artwork:** Avataaars by Pablo Stanley. In his [2017 announcement](https://pablostanley.substack.com/p/1511305_avataaars) he writes: "Use it freely for your personal or commercial projects." That is a free permission to use, but not a standard license. It says nothing explicit about redistribution or modification. The website avataaars.com was offline on 23 December 2026.
+- According to the original, parts come from [DiceBear Avatars](https://github.com/dicebear/dicebear), code under the MIT License, Copyright Florian Körner.
