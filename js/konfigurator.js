@@ -29,6 +29,20 @@ const AvatarKonfigurator = (() => {
     links: icon('<path d="M9.500 3.500L5 8l4.500 4.500"/>'),
     rechts: icon('<path d="M6.500 3.500L11 8l-4.500 4.500"/>'),
   };
+  /* Zeichen der Kategorien, Schlüssel = id der Gruppe im Katalog */
+  const zeichen = (inhalt) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${inhalt}</svg>`;
+  const KATEGORIE = {
+    haare: zeichen('<path d="M5.500 13.500C3.500 7 7 3 12.500 3c5 0 7.500 4 6 10.500-.8-1.500-1.300-3-1.500-4.500-3.500.6-6.500-.2-8.500-2-.3 2.500-1.300 4.500-3 6.500z" fill="currentColor" fill-opacity=".22"/><path d="M6.500 13.500c.3 4.300 2.500 7.500 5.500 7.500s5.200-3.200 5.500-7.500"/>'),
+    hut: zeichen('<path d="M4 15.500V13a7.500 7.500 0 0115 0v2.500z" fill="currentColor" fill-opacity=".22"/><path d="M4 15.500h15c1.800 0 3 .9 3 2.500H9.500c-2.500 0-4.500-.8-5.500-2.500zM11.500 5.500V4"/>'),
+    bart: zeichen('<path d="M5 11V9.500a7 7 0 0114 0V11"/><path d="M5 11c1.300 1.800 2.700 2.300 4 1.800 1.200-.5 2-.8 3-.8s1.800.3 3 .8c1.300.5 2.700 0 4-1.800.3 6-2.300 10.500-7 10.500S4.700 17 5 11z" fill="currentColor" fill-opacity=".22"/><path d="M10 15.500c1.300.8 2.700.8 4 0"/>'),
+    augen: zeichen('<path d="M2 12c2.500-4.300 5.800-6.500 10-6.500S19.500 7.700 22 12c-2.500 4.300-5.800 6.500-10 6.500S4.500 16.300 2 12z"/><circle cx="12" cy="12" r="3.200" fill="currentColor" fill-opacity=".22"/><circle cx="12" cy="12" r=".9" fill="currentColor"/>'),
+    brauen: zeichen('<path d="M2 11.500C3.800 8 6.500 6.800 10 8.300c-.1 1-.4 1.600-.9 2.100C6.500 9.600 4.200 10 2 11.500zM22 11.500c-1.800-3.500-4.500-4.700-8-3.200.1 1 .4 1.600.9 2.100 2.600-.8 4.900-.4 7.100 1.100z" fill="currentColor" fill-opacity=".22"/><path d="M4 16.500c1.300-1.300 3.200-1.300 4.500 0M15.500 16.500c1.300-1.300 3.200-1.300 4.500 0"/>'),
+    mund: zeichen('<path d="M2.500 11C5 8.300 7.500 6.500 9.500 6.500c1 0 1.700.7 2.500.7s1.500-.7 2.500-.7c2 0 4.500 1.800 7 4.500-2.300 4.300-5.500 7-9.500 7s-7.200-2.700-9.500-7z" fill="currentColor" fill-opacity=".22"/><path d="M2.500 11c3.200.9 6.300 1.200 9.500 1.200s6.300-.3 9.500-1.200"/>'),
+    brille: zeichen('<circle cx="6.700" cy="13.500" r="4.200" fill="currentColor" fill-opacity=".22"/><circle cx="17.300" cy="13.500" r="4.200" fill="currentColor" fill-opacity=".22"/><path d="M10.900 13c.6-.7 1.600-.7 2.200 0M2.500 13L4 7.500M21.500 13L20 7.500"/>'),
+    kleidung: zeichen('<path d="M8.500 3.500L2.500 6.500l1.700 5 2.800-.8V20.500h10v-9.800l2.800.8 1.700-5-6-3c-.5 1.900-1.700 2.900-3.500 2.900S9 5.400 8.500 3.500z" fill="currentColor" fill-opacity=".22"/>'),
+    haut: zeichen('<path d="M10 3.500c0 4-1 6.800-3 9.300-1.600 2-.7 4.700 1.700 4.700.8 0 1.300.2 1.800.8.9 1 2.100 1 3 0 .5-.6 1-.8 1.800-.8 2.400 0 3.300-2.700 1.700-4.700-2-2.500-3-5.300-3-9.300" fill="currentColor" fill-opacity=".22"/><path d="M9.700 15h.01M14.300 15h.01" stroke-width="2.200"/>'),
+    grund: zeichen('<circle cx="12" cy="12" r="9" fill="currentColor" fill-opacity=".22"/><circle cx="12" cy="10" r="3"/><path d="M6.300 18.900c.8-2.900 2.900-4.400 5.700-4.400s4.900 1.500 5.700 4.400"/>'),
+  };
   const farbwert = (art, k) => (art === 'hintergrund' ? k : Avataaars.colors[art][k]);
   const istHell = (hex) => { const n = parseInt(hex.slice(1, 7), 16); return (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) > 150; };
   const gruppeVon = (id) => gruppen.find((g) => g.id === id);
@@ -180,8 +194,7 @@ const AvatarKonfigurator = (() => {
       $('festinfo').textContent = fest.size ? `Bleibt beim Zufall: ${[...fest].map(festName).join(', ')}` : 'Tipp: „Festhalten“ schützt ein Merkmal vor dem Zufall.';
       for (const b of $('reiter').children) {
         const g = gruppeVon(b.dataset.tab), zu = (g.feld && fest.has(g.feld)) || fest.has(g.farbe?.[0]);
-        const bild = g.feld ? `<span class="ak-rund">${zeichnen(cfg, g.bild)}</span>` : `<span class="ak-rund" style="background:${cfg.background || '#65c9ff'}"></span>`;
-        b.innerHTML = `${bild}<span>${g.name}</span>${zu ? `<span class="ak-zu">${ICON.schloss}</span>` : ''}`;
+        b.innerHTML = `<span class="ak-zeichen">${KATEGORIE[g.id] || ''}</span><span>${g.name}</span>${zu ? `<span class="ak-zu">${ICON.schloss}</span>` : ''}`;
         b.setAttribute('aria-label', g.name + (zu ? ', festgehalten' : ''));
         b.setAttribute('aria-selected', g.id === tab); b.tabIndex = g.id === tab ? 0 : -1;
       }
